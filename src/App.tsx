@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { 
-  Menu, X, Phone, CalendarDays, MapPin, CheckCircle2, 
-  Wrench, ShieldCheck, Car, Star, Clock, Handshake,
-  Settings, Disc, Search, Activity, Mail, ArrowRight, AlertCircle,
+import {
+  Menu, X, Phone, CalendarDays, MapPin, CheckCircle2,
+  Wrench, ShieldCheck, Car, Star, Clock,
+  Search, Mail, ArrowRight, AlertCircle,
   ChevronLeft, ChevronRight
 } from 'lucide-react';
 
@@ -80,40 +80,38 @@ export default function App() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
+
     if (element) {
       const offset = 80;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
+      const top = element.getBoundingClientRect().top + window.scrollY - offset;
 
       window.scrollTo({
-        top: offsetPosition,
+        top,
         behavior: 'smooth'
       });
     }
+
     setIsMobileMenuOpen(false);
   };
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 pb-24 md:pb-0">
       {/* Navigation */}
-      <header 
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
-          isScrolled 
-            ? 'bg-white/95 backdrop-blur-md py-3 shadow-sm border-slate-100' 
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 border-b ${
+          isScrolled
+            ? 'bg-white py-3 shadow-sm border-slate-100'
             : 'bg-white py-5 border-transparent'
         }`}
       >
@@ -127,7 +125,6 @@ export default function App() {
             </span>
           </div>
 
-          {/* Desktop Nav */}
           <nav className="hidden md:flex items-center space-x-8">
             <button onClick={() => scrollToSection('o-nama')} className="text-sm font-medium text-slate-600 hover:text-brand-blue transition-colors">O nama</button>
             <button onClick={() => scrollToSection('zasto-mi')} className="text-sm font-medium text-slate-600 hover:text-brand-blue transition-colors">Zašto mi?</button>
@@ -135,13 +132,12 @@ export default function App() {
             <button onClick={() => scrollToSection('recenzije')} className="text-sm font-medium text-slate-600 hover:text-brand-blue transition-colors">Recenzije</button>
           </nav>
 
-          {/* Desktop Contact */}
           <div className="hidden md:flex items-center space-x-4">
             <div className="flex flex-col items-end mr-4">
               <span className="text-xs text-slate-500 font-medium">Nazovite nas</span>
               <a href="tel:033451070" className="font-display font-semibold text-brand-dark hover:text-brand-blue transition-colors">033 451 070</a>
             </div>
-            <button 
+            <button
               onClick={() => scrollToSection('kontakt')}
               className="bg-brand-blue text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-brand-accent transition-colors shadow-sm"
             >
@@ -149,16 +145,17 @@ export default function App() {
             </button>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button 
+          <button
+            type="button"
             className="md:hidden text-slate-800"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-label="Otvori meni"
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
         </div>
 
-        {/* Mobile Nav Overlay */}
         {isMobileMenuOpen && (
           <div className="absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-xl py-6 px-6 flex flex-col space-y-6 md:hidden">
             <button onClick={() => scrollToSection('o-nama')} className="text-left text-lg font-medium text-slate-800">O nama</button>
@@ -169,7 +166,7 @@ export default function App() {
               <a href="tel:033451070" className="flex items-center gap-3 text-brand-blue font-semibold text-lg">
                 <Phone size={20} /> 033 451 070
               </a>
-              <button 
+              <button
                 onClick={() => scrollToSection('kontakt')}
                 className="bg-brand-blue text-white px-6 py-3 rounded-lg text-base font-semibold w-full flex justify-center"
               >
@@ -182,20 +179,19 @@ export default function App() {
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden bg-brand-dark">
-        {/* Background Image with Overlay */}
         <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=80" 
-            alt="Autoservis" 
+          <img
+            src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=80"
+            alt="Autoservis"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center opacity-30 mix-blend-luminosity"
+            className="w-full h-full object-cover object-center opacity-30"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/95 via-brand-dark/80 to-transparent"></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-6 h-full flex items-center">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-blue/20 border border-brand-blue/30 text-blue-200 text-sm font-medium mb-6 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-blue/20 border border-brand-blue/30 text-blue-200 text-sm font-medium mb-6">
               <CheckCircle2 size={16} /> Autoservis i dijagnostika za sva vozila
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white leading-[1.1] mb-6">
@@ -205,20 +201,20 @@ export default function App() {
               Od redovnog održavanja do složenijih kvarova — Servis Centar Sarajevo poznat je po stručnosti, korektnom odnosu i usluzi kojoj se klijenti vraćaju.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 mb-12">
-              <button 
+              <button
                 onClick={() => scrollToSection('kontakt')}
                 className="bg-blue-500 hover:bg-blue-400 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors flex items-center justify-center gap-2 group"
               >
                 <CalendarDays size={20} className="group-hover:scale-110 transition-transform" /> Zakaži termin
               </button>
-              <a 
-                href="tel:033451070" 
-                className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors backdrop-blur-sm flex items-center justify-center gap-2"
+              <a
+                href="tel:033451070"
+                className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors flex items-center justify-center gap-2"
               >
                 <Phone size={20} /> Nazovi odmah
               </a>
             </div>
-            <div className="flex items-center gap-6 text-sm text-slate-400">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 text-sm text-slate-400">
               <div className="flex items-center gap-2">
                 <MapPin size={16} className="text-blue-400" /> Džemala Bijedića 197b
               </div>
@@ -236,15 +232,15 @@ export default function App() {
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <div className="relative">
               <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-slate-100">
-                <img 
-                  src="https://images.unsplash.com/photo-1549317661-bd32c8ce0be2?auto=format&fit=crop&q=80" 
-                  alt="Mehaničar u radionici" 
+                <img
+                  src="https://images.unsplash.com/photo-1549317661-bd32c8ce0be2?auto=format&fit=crop&q=80"
+                  alt="Mehaničar u radionici"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
               </div>
-              {/* Badge Overlay */}
-              <div className="absolute -bottom-6 -right-6 md:bottom-12 md:-right-12 bg-brand-dark text-white p-6 rounded-2xl shadow-xl max-w-[240px]">
+
+              <div className="absolute -bottom-6 -right-3 md:bottom-12 md:-right-12 bg-brand-dark text-white p-6 rounded-2xl shadow-xl max-w-[240px]">
                 <div className="flex items-center gap-3 mb-2">
                   <div className="flex -space-x-1">
                     {[...Array(5)].map((_, i) => (
@@ -275,7 +271,7 @@ export default function App() {
                   </p>
                 </div>
               </div>
-              
+
               <div className="mt-10">
                 <button onClick={() => scrollToSection('kontakt')} className="inline-flex items-center gap-2 font-semibold text-brand-blue hover:text-brand-accent transition-colors group">
                   Saznajte više o nama <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
@@ -358,7 +354,7 @@ export default function App() {
               <p className="text-lg text-slate-600 mb-10 leading-relaxed">
                 Pružamo kompletnu uslugu održavanja vašeg vozila na jednom mjestu. Naši majstori posjeduju potrebno znanje i alate.
               </p>
-              
+
               <div className="grid sm:grid-cols-2 gap-4">
                 {[
                   "Mali i veliki servis",
@@ -380,28 +376,28 @@ export default function App() {
               </div>
 
               <div className="mt-12 p-6 bg-slate-50 rounded-xl border border-slate-200">
-                 <h4 className="font-bold text-brand-dark mb-2 flex items-center gap-2">
-                   <AlertCircle size={20} className="text-brand-blue" />
-                   Niste sigurni šta vašem autu treba?
-                 </h4>
-                 <p className="text-slate-600 mb-4 text-sm">
-                   Zakažite preventivni pregled i mi ćemo utvrditi stanje vozila prije bilo kakvih radova.
-                 </p>
-                 <a href="tel:033451070" className="text-brand-blue font-semibold hover:underline">
-                   Pozovite za savjet
-                 </a>
+                <h4 className="font-bold text-brand-dark mb-2 flex items-center gap-2">
+                  <AlertCircle size={20} className="text-brand-blue" />
+                  Niste sigurni šta vašem autu treba?
+                </h4>
+                <p className="text-slate-600 mb-4 text-sm">
+                  Zakažite preventivni pregled i mi ćemo utvrditi stanje vozila prije bilo kakvih radova.
+                </p>
+                <a href="tel:033451070" className="text-brand-blue font-semibold hover:underline">
+                  Pozovite za savjet
+                </a>
               </div>
             </div>
 
             <div className="lg:pl-10 grid grid-cols-2 gap-4 h-full content-center">
-               <div className="space-y-4 pt-10">
-                 <img src="https://images.unsplash.com/photo-1503375895413-a4421ed25e4c?auto=format&fit=crop&q=80" alt="Servis" referrerPolicy="no-referrer" className="w-full h-48 object-cover rounded-2xl shadow-sm" />
-                 <img src="https://images.unsplash.com/photo-1621570169561-12a87dcb46a9?auto=format&fit=crop&q=80" alt="Dijagnostika" referrerPolicy="no-referrer" className="w-full h-64 object-cover rounded-2xl shadow-sm" />
-               </div>
-               <div className="space-y-4">
-                 <img src="https://images.unsplash.com/photo-1548682851-9fbcdbc645f5?auto=format&fit=crop&q=80" alt="Vulkanizer" referrerPolicy="no-referrer" className="w-full h-64 object-cover rounded-2xl shadow-sm" />
-                 <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&q=80" alt="Motor" referrerPolicy="no-referrer" className="w-full h-48 object-cover rounded-2xl shadow-sm" />
-               </div>
+              <div className="space-y-4 pt-10">
+                <img src="https://images.unsplash.com/photo-1503375895413-a4421ed25e4c?auto=format&fit=crop&q=80" alt="Servis" referrerPolicy="no-referrer" className="w-full h-48 object-cover rounded-2xl shadow-sm" />
+                <img src="https://images.unsplash.com/photo-1621570169561-12a87dcb46a9?auto=format&fit=crop&q=80" alt="Dijagnostika" referrerPolicy="no-referrer" className="w-full h-64 object-cover rounded-2xl shadow-sm" />
+              </div>
+              <div className="space-y-4">
+                <img src="https://images.unsplash.com/photo-1548682851-9fbcdbc645f5?auto=format&fit=crop&q=80" alt="Vulkanizer" referrerPolicy="no-referrer" className="w-full h-64 object-cover rounded-2xl shadow-sm" />
+                <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&q=80" alt="Motor" referrerPolicy="no-referrer" className="w-full h-48 object-cover rounded-2xl shadow-sm" />
+              </div>
             </div>
           </div>
         </div>
@@ -413,7 +409,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="flex flex-col md:flex-row gap-16 items-center">
             <div className="flex-1 text-center md:text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-white font-medium mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 text-white font-medium mb-6">
                 <img src={`data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="%234285F4" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"/></svg>`} className="w-5 h-5" alt="Google" />
                 Google Recenzije
               </div>
@@ -423,7 +419,7 @@ export default function App() {
               <p className="text-blue-100/80 text-lg mb-8 leading-relaxed max-w-xl mx-auto md:mx-0">
                 Ocjena <strong className="text-yellow-400 text-xl mx-1">4.8</strong> na Googleu rezultat je dugogodišnjeg kvalitetnog rada i odnosa prema klijentima.
               </p>
-              
+
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-8">
                 {[
                   "Ljubaznost", "Profesionalna usluga", "Korektan odnos",
@@ -459,10 +455,9 @@ export default function App() {
                   </div>
                 </div>
               </div>
-              
-              {/* Slider Controls */}
+
               <div className="flex items-center justify-center gap-4 mt-6">
-                <button 
+                <button
                   onClick={prevReview}
                   className="w-10 h-10 rounded-full bg-white/10 hover:bg-brand-blue border border-white/20 flex items-center justify-center text-white transition-colors"
                   aria-label="Prethodna recenzija"
@@ -481,7 +476,7 @@ export default function App() {
                     />
                   ))}
                 </div>
-                <button 
+                <button
                   onClick={nextReview}
                   className="w-10 h-10 rounded-full bg-white/10 hover:bg-brand-blue border border-white/20 flex items-center justify-center text-white transition-colors"
                   aria-label="Sljedeća recenzija"
@@ -504,14 +499,14 @@ export default function App() {
             Kontaktirajte nas i zakažite termin već danas. Vaše vozilo je u sigurnim rukama.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <a 
-              href="tel:033451070" 
+            <a
+              href="tel:033451070"
               className="bg-brand-blue hover:bg-brand-accent text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
             >
-              <Phone size={22} className="animate-pulse" /> Nazovi odmah
+              <Phone size={22} /> Nazovi odmah
             </a>
-            <a 
-              href="mailto:info@serviscentar.ba" 
+            <a
+              href="mailto:info@serviscentar.ba"
               className="bg-white hover:bg-slate-50 border-2 border-brand-blue/20 text-brand-dark px-8 py-4 rounded-xl font-semibold text-lg transition-colors flex items-center justify-center gap-2"
             >
               <Mail size={22} className="text-brand-blue" /> Pošalji upit
@@ -524,7 +519,7 @@ export default function App() {
       <footer className="bg-brand-dark text-slate-400 py-16 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
-            <div className="lg:col-span-1">
+            <div>
               <h3 className="font-display font-bold text-xl text-white mb-6">
                 Servis Centar Sarajevo
               </h3>
@@ -532,7 +527,7 @@ export default function App() {
                 Vaš pouzdan partner za sigurnu i udobnu vožnju. Kvalitet, stručnost i povjerenje na prvom mjestu.
               </p>
             </div>
-            
+
             <div>
               <h4 className="font-bold text-white mb-6 uppercase tracking-wider text-sm">Kontakt</h4>
               <ul className="space-y-4">
@@ -573,20 +568,20 @@ export default function App() {
               </ul>
             </div>
           </div>
-          
+
           <div className="border-t border-white/10 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500">
             <p>© {new Date().getFullYear()} Servis Centar Sarajevo. Sva prava zadržana.</p>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Sticky FAB */}
-      <div className="fixed bottom-0 left-0 w-full p-4 bg-white/90 backdrop-blur-md border-t border-slate-200 md:hidden z-50 flex items-center justify-center shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
-        <a 
-          href="tel:033451070" 
+      {/* Mobile Sticky Call Button */}
+      <div className="fixed bottom-0 left-0 w-full p-4 bg-white border-t border-slate-200 md:hidden z-50 flex items-center justify-center shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
+        <a
+          href="tel:033451070"
           className="flex items-center justify-center w-full bg-brand-blue text-white py-3.5 rounded-xl font-semibold text-lg gap-2 shadow-lg hover:bg-brand-accent transition-colors"
         >
-          <Phone className="w-5 h-5 animate-pulse" />
+          <Phone className="w-5 h-5" />
           Nazovi: 033 451 070
         </a>
       </div>
